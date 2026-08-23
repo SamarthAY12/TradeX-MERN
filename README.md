@@ -3,7 +3,7 @@
 A full-stack MERN application that lets users practice stock trading with
 virtual funds and real, live US market data — with zero financial risk.
 
-🔗 **Live Demo:** [add your Render URL here once deployment succeeds]
+🔗 **Live Demo:**https://tradex-mern.onrender.com
 📦 **GitHub:** https://github.com/SamarthAY12/TradeX-MERN
 
 ---
