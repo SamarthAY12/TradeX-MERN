@@ -1,0 +1,13 @@
+import React from 'react';
+import { Navigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+
+// adminOnly=true also gates the route by role, mirroring the backend's adminOnly middleware
+export default function ProtectedRoute({ children, adminOnly = false }) {
+  const { user } = useSelector((state) => state.auth);
+
+  if (!user) return <Navigate to="/login" replace />;
+  if (adminOnly && user.role !== 'admin') return <Navigate to="/dashboard" replace />;
+
+  return children;
+}
