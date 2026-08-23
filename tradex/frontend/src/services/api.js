@@ -1,9 +1,9 @@
 import axios from 'axios';
 
-const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api',
-});
 
+const api = axios.create({
+  baseURL: process.env.REACT_APP_API_URL || '/api',
+});
 // Attach JWT to every request automatically
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('tradex_token');
