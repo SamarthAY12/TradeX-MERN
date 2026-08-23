@@ -1,100 +1,52 @@
-# TradeX — Stock Trading Simulation Platform
+# TradeX 📈 — Stock Trading Simulation Platform
 
-A full-stack MERN app for practicing stock trading with virtual funds, real
-market data, and portfolio tracking.
+A full-stack MERN application that lets users practice stock trading with
+virtual funds and real, live US market data — with zero financial risk.
 
-## Stack
-- **Frontend:** React, Redux Toolkit, React Router, Bootstrap 5, Chart.js
-- **Backend:** Node.js, Express, MongoDB (Mongoose), JWT, bcrypt
-- **Market data:** Finnhub (free tier), cached in MongoDB and refreshed via cron
+🔗 **Live Demo:** [your-render-url-here]
+📦 **GitHub:** https://github.com/SamarthAY12/TradeX-MERN
 
 ---
 
-## 1. Prerequisites (all free)
-- Node.js v16+ and npm
-- A free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) cluster (no card required)
-- A free [Finnhub](https://finnhub.io/register) API key
+## Overview
 
-## 2. Backend setup
-```bash
-cd backend
-npm install
-cp .env.example .env
-```
-Edit `.env`:
-- `MONGO_URI` — your Atlas connection string
-- `JWT_SECRET` — any long random string
-- `FINNHUB_API_KEY` — your Finnhub key
+TradeX simulates a real brokerage experience: users get $100,000 in virtual
+cash, browse live-priced US stocks, execute buy/sell trades, and track
+portfolio performance with real-time gain/loss calculations — all backed by
+real market data from the Finnhub API.
 
-Seed starter stocks (AAPL, MSFT, GOOGL, AMZN, TSLA, META, NVDA, NFLX, JPM, DIS):
-```bash
-npm run seed
-```
+## Key Features
 
-Start the API:
-```bash
-npm run dev
-```
-Server runs on `http://localhost:5000`. Health check: `GET /api/health`.
+- 🔐 **JWT authentication** with bcrypt password hashing and role-based
+  access control (user / admin)
+- 📊 **Live market data**, cached in MongoDB and refreshed every 5 minutes
+  via a scheduled cron job — avoids hammering the free-tier API and keeps
+  the app fast
+- 💰 **Atomic buy/sell engine** using MongoDB transactions, ensuring cash
+  balance and holdings can never desync even under concurrent requests
+- 📈 **Portfolio analytics** — real-time market value, gain/loss %, and net
+  worth calculated server-side per holding
+- ⭐ **Watchlist** to track stocks before buying
+- 🛠️ **Admin panel** for managing the stock listing (add/deactivate) and
+  viewing registered users
+- 📱 Responsive UI built with React, Redux Toolkit, and Bootstrap 5
 
-## 3. Frontend setup
-```bash
-cd frontend
-npm install
-npm start
-```
-Runs on `http://localhost:3000` and talks to the backend at
-`http://localhost:5000/api` by default (override with `REACT_APP_API_URL`
-in a `.env` file inside `frontend/` if needed).
+## Tech Stack
 
-## 4. Creating an admin user
-There's no signup flow for admins by design (security). After registering a
-normal account, promote it manually in MongoDB:
-```js
-// In MongoDB Atlas / Compass / mongosh
-db.users.updateOne({ email: "you@example.com" }, { $set: { role: "admin" } })
-```
-Log out and back in — the Admin link will appear in the navbar.
+**Frontend:** React, Redux Toolkit, React Router, Bootstrap 5, Chart.js, Axios
+**Backend:** Node.js, Express, MongoDB (Mongoose), JWT, bcrypt, node-cron
+**External API:** Finnhub (real-time US stock quotes)
+**Deployment:** Render (single service serving both API and frontend build)
 
-## 5. How the caching layer works
-Finnhub's free tier is rate-limited (~60 calls/min). The frontend **never**
-calls Finnhub directly — it only reads stock prices from MongoDB. A cron job
-(`backend/config/priceRefresher.js`, default every 5 minutes, configurable via
-`STOCK_REFRESH_CRON` in `.env`) refreshes the cached prices for all active
-stocks in the background. This keeps the app responsive and avoids hitting
-rate limits regardless of how many users are active.
+## Architecture Highlights
 
-## 6. Project structure
-```
-backend/
-  config/       # DB connection, Finnhub client, seed script, price cron
-  controllers/  # Route handlers (auth, stocks, trade, portfolio, watchlist, admin)
-  middleware/   # JWT auth, admin gating, error handler
-  models/       # User, Stock, Portfolio, Transaction, Watchlist
-  routes/       # Express routers
-  server.js
+- Stock prices are never fetched live per-request — a background cron job
+  caches them in MongoDB, so the frontend only ever talks to our own API
+- Trade execution uses MongoDB sessions to atomically update cash balance,
+  holdings, and transaction history in a single unit — preventing corrupted
+  balances if a request fails mid-way
+- Role-based middleware protects admin routes both server-side and in the UI
+- In production, Express serves the compiled React build directly, so the
+  entire app runs from a single URL and a single deployed service
 
-frontend/
-  src/
-    components/ # Navbar, ProtectedRoute, StockTable, TradeModal
-    pages/      # Login, Register, Dashboard, Portfolio, Watchlist, StockDetail, AdminPanel
-    redux/      # authSlice, portfolioSlice, stockSlice, store
-    services/   # axios instance with JWT interceptor
-    App.js
-```
-
-## 7. Core feature checklist (maps to project epics)
-- [x] Environment setup, Git-ready structure
-- [x] MongoDB schema: Users, Stocks, Portfolios, Transactions, Watchlists
-- [x] Registration/login, stock listing/search, buy/sell, watchlist, admin panel
-- [x] JWT auth + role-based access control (user/admin), bcrypt password hashing
-- [x] React + Bootstrap UI: navbar, dashboard, stock tables, trade modals, charts
-- [x] Atomic buy/sell transactions (Mongo sessions) so balances can't corrupt
-- [x] Cached pricing layer + cron refresher for scalability and rate-limit safety
-- [x] Centralized error handling + request logging
-
-## 8. Suggested next steps for polish
-- Add pagination controls in the UI (backend already supports `page`/`limit`)
-- Add a price-history chart per stock (Finnhub `/stock/candle` endpoint, cached daily)
-- Add unit tests for the trade controller (buy/sell edge cases: insufficient funds, insufficient shares)
-- Deploy: frontend → Vercel/Netlify, backend → Render/Railway free tier
+## Project Structure
