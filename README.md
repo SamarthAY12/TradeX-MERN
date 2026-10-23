@@ -5,6 +5,7 @@ virtual funds and real, live US market data — with zero financial risk.
 
 🔗 **Live Demo:**https://tradex-mern.onrender.com
 📦 **GitHub:** https://github.com/SamarthAY12/TradeX-MERN
+🔗 **Drive link** https://drive.google.com/drive/folders/1QHI6PRzDm_1oWI1q_3a6KgI_CIOxJ_N_?usp=drive_link (including all phase wise doc and demo video) 
 
 ---
 
